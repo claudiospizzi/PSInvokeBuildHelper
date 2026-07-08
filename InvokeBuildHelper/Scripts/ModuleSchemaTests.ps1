@@ -372,7 +372,7 @@ Describe 'Module Schema' {
             $actual | Should -Contain "$ModuleName.Xml.Types.ps1xml"
         }
 
-        It 'Should export function <Name>' -TestCases $functionFiles -Skip:(@($functionFiles).Count -eq 0) {
+        It 'Should export function <Name>' -TestCases $functionFiles -AllowNullOrEmptyForEach -Skip:(@($functionFiles).Count -eq 0) {
 
             param ($Name)
 
@@ -383,7 +383,7 @@ Describe 'Module Schema' {
             $actual | Should -Contain $Name
         }
 
-        It 'Should have the script file for the function <Name>' -TestCases $functionExportNames -Skip:(@($functionExportNames).Count -eq 0) {
+        It 'Should have the script file for the function <Name>' -TestCases $functionExportNames -AllowNullOrEmptyForEach -Skip:(@($functionExportNames).Count -eq 0) {
 
             param ($Name)
 
@@ -394,7 +394,7 @@ Describe 'Module Schema' {
             $actual.Count | Should -Be 1
         }
 
-        It 'Should have the script file <Name> with the matching helper/function definition' -TestCases $combinedFunctionHelperFiles -Skip:(@($combinedFunctionHelperFiles).Count -eq 0) {
+        It 'Should have the script file <Name> with the matching helper/function definition' -TestCases $combinedFunctionHelperFiles -AllowNullOrEmptyForEach -Skip:(@($combinedFunctionHelperFiles).Count -eq 0) {
 
             param ($Name, $Path)
 
@@ -405,7 +405,7 @@ Describe 'Module Schema' {
             $actual | Should -Contain "function $Name" -Because "the script file $Path should contain the function definition for $Name"
         }
 
-        It 'Should not export helper functions <Name>' -TestCases $helperFiles -Skip:(@($helperFiles).Count -eq 0) {
+        It 'Should not export helper functions <Name>' -TestCases $helperFiles -AllowNullOrEmptyForEach -Skip:(@($helperFiles).Count -eq 0) {
 
             param ($Name)
 
@@ -574,7 +574,7 @@ Describe 'Module Schema' {
                     Where-Object { -not [System.String]::IsNullOrWhiteSpace($_) } |
                         ForEach-Object { @{ DscResourcesToExport = $_; ModuleDefinitionFile = "$BuildRoot\$ModuleName\$ModuleName.psd1" } }
 
-        It 'Should have a NestedModules definition for the DSC resource file DSCResources\<Name>' -TestCases $scriptFiles -Skip:(@($scriptFiles).Count -eq 0) {
+        It 'Should have a NestedModules definition for the DSC resource file DSCResources\<Name>' -TestCases $scriptFiles -AllowNullOrEmptyForEach -Skip:(@($scriptFiles).Count -eq 0) {
 
             param ($Name, $BaseName, $ModuleDefinitionFile)
 
@@ -588,7 +588,7 @@ Describe 'Module Schema' {
             $nestedModules | Should -Contain "DSCResources\$Name"
         }
 
-        It 'Should have a DscResourcesToExport definition for the DSC resource file DSCResources\<FileName>' -TestCases $scriptFiles -Skip:(@($scriptFiles).Count -eq 0) {
+        It 'Should have a DscResourcesToExport definition for the DSC resource file DSCResources\<FileName>' -TestCases $scriptFiles -AllowNullOrEmptyForEach -Skip:(@($scriptFiles).Count -eq 0) {
 
             param ($Name, $BaseName, $ModuleDefinitionFile)
 
@@ -601,7 +601,7 @@ Describe 'Module Schema' {
             $dscResourcesToExport | Should -Contain $BaseName
         }
 
-        It 'Should have a DSC resource file for the NestedModules definition <NestedModule>' -TestCases $nestedModules -Skip:(@($nestedModules).Count -eq 0) {
+        It 'Should have a DSC resource file for the NestedModules definition <NestedModule>' -TestCases $nestedModules -AllowNullOrEmptyForEach -Skip:(@($nestedModules).Count -eq 0) {
 
             param ($NestedModule, $ModuleDefinitionFile)
 
@@ -609,7 +609,7 @@ Describe 'Module Schema' {
             Test-Path -Path "$BuildRoot\$ModuleName\$NestedModule" | Should -BeTrue
         }
 
-        It 'Should have a DscResourcesToExport definition for the NestedModules definition <NestedModule>' -TestCases $nestedModules -Skip:(@($nestedModules).Count -eq 0) {
+        It 'Should have a DscResourcesToExport definition for the NestedModules definition <NestedModule>' -TestCases $nestedModules -AllowNullOrEmptyForEach -Skip:(@($nestedModules).Count -eq 0) {
 
             param ($NestedModule, $ModuleDefinitionFile)
 
@@ -625,7 +625,7 @@ Describe 'Module Schema' {
             $dscResourcesToExport | Should -Contain $nestedModuleName
         }
 
-        It 'Should have a DSC resource file for the DscResourcesToExport definition <DscResourcesToExport>' -TestCases $dscResourcesToExport -Skip:(@($dscResourcesToExport).Count -eq 0) {
+        It 'Should have a DSC resource file for the DscResourcesToExport definition <DscResourcesToExport>' -TestCases $dscResourcesToExport -AllowNullOrEmptyForEach -Skip:(@($dscResourcesToExport).Count -eq 0) {
 
             param ($DscResourcesToExport, $ModuleDefinitionFile)
 
@@ -633,7 +633,7 @@ Describe 'Module Schema' {
             Test-Path -Path "$BuildRoot\$ModuleName\DSCResources\$DscResourcesToExport.psm1" | Should -BeTrue
         }
 
-        It 'Should have a NestedModules definition for the DscResourcesToExport definition <DscResourcesToExport>' -TestCases $dscResourcesToExport -Skip:(@($dscResourcesToExport).Count -eq 0) {
+        It 'Should have a NestedModules definition for the DscResourcesToExport definition <DscResourcesToExport>' -TestCases $dscResourcesToExport -AllowNullOrEmptyForEach -Skip:(@($dscResourcesToExport).Count -eq 0) {
 
             param ($DscResourcesToExport, $ModuleDefinitionFile)
 

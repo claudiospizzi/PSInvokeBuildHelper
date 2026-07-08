@@ -108,7 +108,7 @@ $IBHConfig.VerifyTask.InvokeBuildVersion = '5.14.23'
 $IBHConfig.VerifyTask.InvokeBuildHelperVersionUrl = "https://www.powershellgallery.com/api/v2/FindPackagesById()?id='InvokeBuildHelper'"
 
 # Verify Task: Minimum version of the Pester module (default)
-$IBHConfig.VerifyTask.PesterVersion = '5.8.0'
+$IBHConfig.VerifyTask.PesterVersion = '6.0.0'
 
 # Verify Task: Minimum version of the PowerShell Script Analyzer module (default)
 $IBHConfig.VerifyTask.ScriptAnalyzerVersion = '1.24.0'
