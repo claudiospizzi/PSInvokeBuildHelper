@@ -52,6 +52,8 @@ function Invoke-IBHModuleSchemaTest
     # Path to the schema tests stored in this module
     $moduleSchemaTestFile = Resolve-Path -Path "$Script:PSModulePath\Scripts\ModuleSchemaTests.ps1" | Select-Object -ExpandProperty 'Path'
 
+    # Create output folder and define the output schema file
+    $OutputPath = New-Item -Path (Join-Path -Path $BuildRoot -ChildPath $OutputPath) -ItemType 'Directory' -Force | Select-Object -ExpandProperty 'FullName'
     $pesterNUnitOutputPath = Join-Path -Path $OutputPath -ChildPath 'TestResult.ModuleSchema.xml'
 
     if ((Get-Module -Name 'Pester').Version.Major -ge 5)

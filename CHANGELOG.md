@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is mainly based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## Unreleased
+
+* Fixed: Various small changed for the UI output of the tasks
+* Changed: Rename the release task `Repository` to `RepositoryRelease` which is more descriptive for a release task [BREAKING CHANGE]
+* Changed: Rename the release task `Gallery` to `GalleryRelease` which is more descriptive for a release task [BREAKING CHANGE]
+* Changed: Rename the release task `ZipFile` to `ZipFileRelease` which is more descriptive for a release task [BREAKING CHANGE]
+* Changed: Rename the release task `Deploy` to `LocalRelease` which is more descriptive for a release task [BREAKING CHANGE]
+* Changed: The XML Format and XML Types files are now optional and should be removed if they are empty [BREAKING CHANGE]
+* Changed: The expected cmdlet folders names were changed from `Functions` and `Helpers` to `Public` and `Private` to match the PowerShell module folder structure [BREAKING CHANGE]
+* Removed: The the compile and clean task to build .NET Projects as part of the PowerShell module - use C# source files [BREAKING CHANGE]
+
 ## 3.7.0 - 2026-07-08
 
 * Changed: Update the Pester version to the latest 6.0.0

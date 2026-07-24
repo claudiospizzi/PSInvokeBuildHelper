@@ -1,3 +1,6 @@
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'The argument completer script only uses the $WordToComplete parameter, but the other parameters are required by the Register-ArgumentCompleter cmdlet.')]
+param ()
+
 <#
     .SYNOPSIS
         Invoke a build by calling the Invoke-Build in an isolated process.
@@ -5,7 +8,7 @@
     .DESCRIPTION
         This command will invoke a new powershell.exe process and pass the task
         specified into the child process. It ensures, the process working
-        directory matches the current process. This is usefull for building
+        directory matches the current process. This is useful for building
         modules using .NET class libraries, because the can only imported once
         into a PowerShell process. Updating .NET class libraries is not
         possible, so the test would always run on the initial imported version.
@@ -30,7 +33,7 @@ function Invoke-BuildIsolated
     param
     (
         # Specify the task to execute. Default task by default.
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $false, Position = 0)]
         [System.String]
         $Task = '.',
 
@@ -54,9 +57,9 @@ function Invoke-BuildIsolated
 
 # Register the argument completer for the Invoke-Build command
 Register-ArgumentCompleter -CommandName 'Invoke-BuildIsolated' -ParameterName 'Task' -ScriptBlock {
-    $taskNames = $Script:INVOKE_BUILD_HELPER_TASK_NAMES
-    foreach ($taskName in $taskNames)
-    {
-        [System.Management.Automation.CompletionResult]::new($taskName, $taskName, 'ParameterValue', $taskName)
-    }
+    param ($CommandName, $ParameterName, $WordToComplete, $CommandAst, $FakeBoundParameters)
+
+    $Script:INVOKE_BUILD_HELPER_TASK_NAMES |
+        Where-Object { $_ -like "*$WordToComplete*" } |
+            ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
 }

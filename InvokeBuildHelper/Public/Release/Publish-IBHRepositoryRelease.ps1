@@ -6,18 +6,15 @@
         Use REST API calls to the GitHub api to create a new release based on
         the tag and upload the module ZIP as artifact.
 
-    .OUTPUTS
-        None. No output if successful or an exception in case of an error.
-
     .EXAMPLE
-        PS C:\> Publish-IBHRepository -BuildRoot 'C:\GitHub\InvokeBuildHelper' -ModuleName 'InvokeBuildHelper' -ModuleVersion '1.0.0' -RepositoryType = 'GitHub' -RepositoryUser = 'claudiospizzi' -RepositoryName = 'InvokeBuildHelper' -RepositoryToken = $token
+        PS C:\> Publish-IBHRepositoryRelease -BuildRoot 'C:\GitHub\InvokeBuildHelper' -ModuleName 'InvokeBuildHelper' -RepositoryType 'GitHub' -RepositoryUser 'claudiospizzi' -RepositoryName 'InvokeBuildHelper' -RepositoryToken $token
         Publish the module InvokeBuildHelper version 1.0.0 to the GitHub
         releases.
 
     .LINK
         https://github.com/claudiospizzi/PSInvokeBuildHelper
 #>
-function Publish-IBHRepository
+function Publish-IBHRepositoryRelease
 {
     [CmdletBinding()]
     param
@@ -31,11 +28,6 @@ function Publish-IBHRepository
         [Parameter(Mandatory = $true)]
         [System.String]
         $ModuleName,
-
-        # Version to publish.
-        [Parameter(Mandatory = $true)]
-        [System.String]
-        $ModuleVersion,
 
         # Repository type.
         [Parameter(Mandatory = $true)]
@@ -58,29 +50,38 @@ function Publish-IBHRepository
         $RepositoryToken
     )
 
-    # Create output folder
-    New-Item -Path (Join-Path -Path $BuildRoot -ChildPath 'out') -ItemType 'Directory' -Force | Out-Null
+    $Host.UI.WriteLine()
 
-    $releaseNotes = Get-IBHModuleReleaseNote -BuildRoot $BuildRoot -ModuleVersion $ModuleVersion
+    # The version to publish must be in the PowerShell module definition file
+    # directly in the Version property.
+    $moduleVersion = Get-IBHModuleVersion -BuildRoot $BuildRoot -ModuleName $ModuleName
 
-    $artifactName = '{0}-{1}.zip' -f $ModuleName, $ModuleVersion
-    $artifactPath = '{0}\out\{1}-{2}.zip' -f $BuildRoot, $ModuleName, $ModuleVersion
+    # The CHANGELOG.md file must contain the release notes for the module
+    # version to publish.
+    $releaseNotes = Get-IBHModuleReleaseNote -BuildRoot $BuildRoot -ModuleVersion $moduleVersion
 
-    # Create ZIP file
+    # Create the artifact name and path for the module ZIP file to upload to the
+    # repository and create the ZIP file in the temporary folder.
+    $artifactName = '{0}-{1}.zip' -f $ModuleName, $moduleVersion
+    $artifactPath = '{0}\{1}-{2}.zip' -f $Env:Temp, $ModuleName, $moduleVersion
     Compress-Archive -Path "$BuildRoot\$ModuleName" -DestinationPath $artifactPath -Verbose:$VerbosePreference -Force
 
     if ($RepositoryType -eq 'GitHub')
     {
+        $Host.UI.WriteLine(('  {0} {1} -> https://github.com/{2}/{3}/releases' -f $ModuleName, $moduleVersion, $RepositoryUser, $RepositoryName))
+
+        # Publish the actual release to the GitHub repository.
         $publishGitHubReleaseSplat = @{
             RepositoryUser = $RepositoryUser
             RepositoryName = $RepositoryName
             Token          = $RepositoryToken
             ModuleName     = $ModuleName
-            ModuleVersion  = $ModuleVersion
+            ModuleVersion  = $moduleVersion
             ReleaseNote    = $releaseNotes
         }
         $release = Publish-IBHGitHubRelease @publishGitHubReleaseSplat
 
+        # Add the ZIP file as artifact to the GitHub release.s
         $publishGitHubArtifactSplat = @{
             RepositoryUser = $RepositoryUser
             RepositoryName = $RepositoryName
@@ -95,4 +96,6 @@ function Publish-IBHRepository
     {
         Write-Warning "Repository type '$RepositoryType' not supported, skip repository publish!"
     }
+
+    $Host.UI.WriteLine()
 }

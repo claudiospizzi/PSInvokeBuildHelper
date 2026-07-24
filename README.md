@@ -24,9 +24,8 @@ Even the module exports multiple command with the *IBH* prefix, only the build s
 . InvokeBuildHelperTasks
 
 # Build configuration
-$IBHConfig.VerifyTask.Enabled           = $false
-$IBHConfig.GalleryTask.TokenCallback    = { Get-BuildSecret -EnvironmentVariable 'PS_GALLERY_KEY' -CredentialManager 'PowerShell Gallery Key' }
-$IBHConfig.RepositoryTask.TokenCallback = { Get-BuildSecret -EnvironmentVariable 'GITHUB_TOKEN' -CredentialManager 'GitHub Token' }
+$IBHConfig.GalleryReleaseTask.TokenCallback    = { Get-BuildSecret -EnvironmentVariable 'PS_GALLERY_KEY' -CredentialManager 'PowerShell Gallery Key' }
+$IBHConfig.RepositoryReleaseTask.TokenCallback = { Get-BuildSecret -EnvironmentVariable 'GITHUB_TOKEN' -CredentialManager 'GitHub Token' }
 ```
 
 ### Build Tasks
@@ -37,23 +36,11 @@ $IBHConfig.RepositoryTask.TokenCallback = { Get-BuildSecret -EnvironmentVariable
 * **Release**  
     Release the module to the repository and the gallery. This task is used to publish a new module version.
 
-* **Verify**  
-    Verify the build system itself, like the InvokeBuild and InvokeBuildHelper module version.
-
-* **Build**  
-    Build the C# solutions, if any exists. This includes clean, compile and deploy.
-
 * **Test**  
     Test the module with pester and script analyzer. This includes schema tests, module unit tests and script analyzer rules.
 
-* **Clean**  
-    Task for C# solution clean.
-
-* **Compile**  
-    Task for C# solution compile.
-
-* **Deploy**  
-    Task for C# solution deploy.
+* **Verify**  
+    Verify the build system itself, like the InvokeBuild and InvokeBuildHelper module version.
 
 * **UnitTest**  
     Run all pester unit tests for the PowerShell module.
@@ -64,19 +51,22 @@ $IBHConfig.RepositoryTask.TokenCallback = { Get-BuildSecret -EnvironmentVariable
 * **SchemaTest**  
     Test the PowerShell module schema.
 
-* **AnalyzerTest**  
+* **ScriptAnalyzerTest**  
     Invoke the script analyzer for the PowerShell module.
 
-* **Approve**  
+* **ApproveForRelease**  
     Verify if the module is ready to be released.
 
-* **Repository**  
+* **RepositoryRelease**  
     Release the module to the source code repository.
 
-* **Gallery**  
+* **GalleryRelease**  
     Release the module to the PowerShell Gallery.
 
-* **Deploy**  
+* **ZipFileRelease**  
+    Release the module as a ZIP file.
+
+* **LocalRelease**  
     Deploy a beta version as revision to the local module repository.
 
 ### Commands
@@ -114,70 +104,69 @@ $IBHConfig.VerifyTask.PesterVersion = '6.0.0'
 $IBHConfig.VerifyTask.ScriptAnalyzerVersion = '1.24.0'
 
 # Schema Task: List of text file extension (default)
-$IBHConfig.SchemaTask.TextFileExtension = '.gitignore', '.gitattributes', '.ps1', '.psm1', '.psd1', '.ps1xml', '.txt', '.xml', '.cmd', '.json', '.md'
+$IBHConfig.SchemaTestTask.TextFileExtension = '.gitignore', '.gitattributes', '.ps1', '.psm1', '.psd1', '.ps1xml', '.txt', '.xml', '.cmd', '.json', '.md'
 
 # Schema Task: Exclude files from the schema test by using wildcard filters (default)
-$IBHConfig.SchemaTask.ExcludePath = @()
+$IBHConfig.SchemaTestTask.ExcludePath = @()
 
 # Analyze Task: Rules to process by the PowerShell Script Analyzer, empty means all available rules (default)
-$IBHConfig.AnalyzerTestTask.ScriptAnalyzerRules = @()
+$IBHConfig.ScriptAnalyzerTestTask.ScriptAnalyzerRules = @()
 
 # Analyze Task: Exclude files from the test by using wildcard filters (default)
-$IBHConfig.AnalyzerTestTask.ExcludePath = @()
+$IBHConfig.ScriptAnalyzerTestTask.ExcludePath = @()
 
-# Approve Task: Option to enable or disable the release approval tests (default)
-$IBHConfig.ApproveTask.Enabled = $true
+# ApproveForRelease Task: Option to enable or disable the release approval tests (default)
+$IBHConfig.ApproveForReleaseTask.Enabled = $true
 
-# Approve Task: Target branch for the release (default)
-$IBHConfig.ApproveTask.BranchName = 'master'
+# ApproveForRelease Task: Target branch for the release (default)
+$IBHConfig.ApproveForReleaseTask.BranchName = 'master'
 
 # Repository Task: Option to enable or disable the release to the repository (default)
-$IBHConfig.RepositoryTask.Enabled = $true
+$IBHConfig.RepositoryReleaseTask.Enabled = $true
 
 # Repository Task: By default, the repository is a GitHub repo (default)
-$IBHConfig.RepositoryTask.Type = 'GitHub'
+$IBHConfig.RepositoryReleaseTask.Type = 'GitHub'
 
 # Repository Task: The name of the user (auto generated)
-$IBHConfig.RepositoryTask.User = 'claudiospizzi'
+$IBHConfig.RepositoryReleaseTask.User = 'claudiospizzi'
 
 # Repository Task: The name of the repository (auto generated)
-$IBHConfig.RepositoryTask.Name = 'InvokeBuildHelper'
+$IBHConfig.RepositoryReleaseTask.Name = 'InvokeBuildHelper'
 
 # Repository Task: The secret token to access the GitHub api (default)
-$IBHConfig.RepositoryTask.Token = Get-BuildSecret -EnvironmentVariable 'GITHUB_TOKEN' -CredentialManager 'GitHub Token'
+$IBHConfig.RepositoryReleaseTask.Token = Get-BuildSecret -EnvironmentVariable 'GITHUB_TOKEN' -CredentialManager 'GitHub Token'
 
 # Repository Task: The secret token callback to access the GitHub api (default)
-$IBHConfig.RepositoryTask.TokenCallback = { Get-BuildSecret -EnvironmentVariable 'GITHUB_TOKEN' -CredentialManager 'GitHub Token' }
+$IBHConfig.RepositoryReleaseTask.TokenCallback = { Get-BuildSecret -EnvironmentVariable 'GITHUB_TOKEN' -CredentialManager 'GitHub Token' }
 
 # Gallery Task: Option to enable or disable the release to the gallery (default)
-$IBHConfig.GalleryTask.Enabled = $true
-
-# Gallery Task: Name of the PowerShell Gallery user, assume it's the same as GitHub (auto generated)
-$IBHConfig.GalleryTask.User = 'claudiospizzi'
+$IBHConfig.GalleryReleaseTask.Enabled = $true
 
 # Gallery Task: Name of the PowerShell Gallery repository (default)
-$IBHConfig.GalleryTask.Name = 'PSGallery'
+$IBHConfig.GalleryReleaseTask.Name = 'PSGallery'
 
 # Gallery Task: The secret token to access the PowerShell Gallery (default)
-$IBHConfig.GalleryTask.Token = Get-BuildSecret -EnvironmentVariable 'PS_GALLERY_KEY' -CredentialManager 'PowerShell Gallery Key'
+$IBHConfig.GalleryReleaseTask.Token = Get-BuildSecret -EnvironmentVariable 'PS_GALLERY_KEY' -CredentialManager 'PowerShell Gallery Key'
 
 # Gallery Task: The secret token callback to access the PowerShell Gallery (default)
-$IBHConfig.GalleryTask.TokenCallback = { Get-BuildSecret -EnvironmentVariable 'PS_GALLERY_KEY' -CredentialManager 'PowerShell Gallery Key' }
+$IBHConfig.GalleryReleaseTask.TokenCallback = { Get-BuildSecret -EnvironmentVariable 'PS_GALLERY_KEY' -CredentialManager 'PowerShell Gallery Key' }
 
-# Deploy Task: The module path where the beta revision is deployed (auto generated)
-$IBHConfig.DeployTask.ModulePaths = @("$HOME\Documents\WindowsPowerShell\Modules")
+# ZIP File Release Task: Option to enable or disable the release as zip file (default)
+$IBHConfig.ZipFileReleaseTask.Enabled = $true
+
+# ZIP File Release Task: The path where the zip file is created (default)
+$IBHConfig.ZipFileReleaseTask.OutputPath = 'bin'
+
+# Local Release Task: Option to enable or disable the release to the local module repository (default)
+$IBHConfig.LocalReleaseTask.Enabled = $true
+
+# Local Release Task: The module path where the beta revision is deployed (auto generated)
+$IBHConfig.LocalReleaseTask.ModulePaths = "$HOME\Documents\PowerShell\Modules", "$HOME\Documents\WindowsPowerShell\Modules"
 ```
 
 ### C# Libraries
 
-The InvokeBuildHelper module supports building C# .NET class library. It's
-recommended to use the target framework .NET Standard 2.1. Normally, only one
-class library is used with the `.Library` suffix. The following example shows
-how to create a new class library project:
-
-```cmd
-dotnet new classlib -f netstandard2.1 -o InvokeBuildHelper.Library
-```
+The InvokeBuildHelper module does NOT supports building C# .NET class libraries anymore. It's recommended to add the .cs files in the module `Sources` folder and load them with the `Add-Type` cmdlet in the main module file.
 
 ## Versions
 

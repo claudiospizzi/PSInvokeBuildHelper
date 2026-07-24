@@ -3,16 +3,17 @@
         Root module file.
 
     .DESCRIPTION
-        The root module file loads all functions and helpers into the module
-        context.
+        The root module file loads all public and private functions into the
+        module context. It optionally also loads .NET C# source files. Finally
+        the module context and state is initialized.
 #>
 
 [CmdletBinding()]
 param
 (
     # Enable debug mode for the module. This will allow to debug the module
-    # functions and helpers using breakpoints but will slow down module loading
-    # due to the slow dot-sourcing.
+    # functions using breakpoints but will slow down module loading due to the
+    # slow dot-sourcing.
     [Parameter(Mandatory = $false)]
     [System.Boolean]
     $DebugModule = $false
@@ -35,7 +36,7 @@ $Script:PSModuleVersion = (Import-PowerShellDataFile -Path "$Script:PSModulePath
 ## Module Loader
 
 # Get and dot source all functions
-Get-ChildItem -Path "$Script:PSModulePath\Helpers", "$Script:PSModulePath\Functions" -Filter '*.ps1' -File -Recurse |
+Get-ChildItem -Path "$Script:PSModulePath\Private", "$Script:PSModulePath\Public" -Filter '*.ps1' -File -Recurse |
     ForEach-Object {
         if ($DebugModule -or $Env:PWSH_DEBUG_MODULE -eq 'true')
         {
@@ -59,4 +60,5 @@ Set-Alias -Name 'InvokeBuildHelperTasks' -Value "$Script:PSModulePath\Scripts\In
 $Script:INVOKE_BUILD_HELPER_TASK_NAMES =
     Get-Content -Path "$Script:PSModulePath\Scripts\InvokeBuildHelperTasks.ps1" |
         Where-Object { $_ -match '^task (?<TaskName>[a-zA-Z]+)' } |
-            ForEach-Object { $Matches['TaskName'] }
+            ForEach-Object { $Matches['TaskName'] } |
+                Sort-Object -Unique

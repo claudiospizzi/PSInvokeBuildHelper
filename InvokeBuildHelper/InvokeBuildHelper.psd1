@@ -55,25 +55,23 @@
     # ScriptsToProcess = @()
 
     # Type files (.ps1xml) to be loaded when importing this module
-    TypesToProcess = @(
-        'InvokeBuildHelper.Xml.Types.ps1xml'
-    )
+    TypesToProcess = @()
 
     # Format files (.ps1xml) to be loaded when importing this module
-    FormatsToProcess = @(
-        'InvokeBuildHelper.Xml.Format.ps1xml'
-    )
+    FormatsToProcess = @()
 
     # Modules to import as nested modules of the module specified in RootModule/ModuleToProcess
     # NestedModules = @()
 
     # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
     FunctionsToExport = @(
+
         # Core
         'Invoke-BuildIsolated'
         'Set-ModuleVersion'
         'Find-ModuleManifest'
         'Get-BuildSecret'
+
         # Helper
         'Get-IBHConfig'
         'Get-IBHGitAheadBy'
@@ -88,14 +86,18 @@
         'Test-IBHChangeLogVersion'
         'Test-IBHGitLocalTag'
         'Test-IBHGitRemoteTag'
-        'Test-IBHSolutionVersion'
+
+        # Helper Tests
         'Invoke-IBHModuleSchemaTest'
         'Invoke-IBHPesterUnitTest'
         'Invoke-IBHPesterIntegrationTest'
         'Invoke-IBHScriptAnalyzerTest'
-        'Publish-IBHGallery'
-        'Publish-IBHRepository'
-        'Publish-IBHZipFile'
+
+        # Helper Releases
+        'Publish-IBHGalleryRelease'
+        'Publish-IBHRepositoryRelease'
+        'Publish-IBHZipFileRelease'
+        'Publish-IBHLocalRelease'
     )
 
     # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.

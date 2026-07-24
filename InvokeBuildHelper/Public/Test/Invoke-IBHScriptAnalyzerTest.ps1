@@ -60,6 +60,8 @@ function Invoke-IBHScriptAnalyzerTest
     # Path to the script analyzer tests stored in this module
     $scriptAnalyzerTestFile = Resolve-Path -Path "$Script:PsModulePath\Scripts\ScriptAnalyzerTests.ps1" | Select-Object -ExpandProperty 'Path'
 
+    # Create output folder and define the output schema file
+    $OutputPath = New-Item -Path (Join-Path -Path $BuildRoot -ChildPath $OutputPath) -ItemType 'Directory' -Force | Select-Object -ExpandProperty 'FullName'
     $pesterNUnitOutputPath = Join-Path -Path $OutputPath -ChildPath 'TestResult.ScriptAnalyzer.xml'
 
     if ((Get-Module -Name 'Pester').Version.Major -ge 5)

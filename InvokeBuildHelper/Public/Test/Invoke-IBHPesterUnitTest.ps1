@@ -1,22 +1,22 @@
 <#
     .SYNOPSIS
-        Invoke the Pester integration tests.
+        Invoke the Pester unit tests.
 
     .DESCRIPTION
-        This function will invoke all Pester integration tests in the module
-        itself to invoke the module integration tests.
+        This function will invoke all Pester unit tests in the module itself to
+        invoke the module unit tests.
 
     .OUTPUTS
         System.Management.Automation.PSCustomObject. Pester result object.
 
     .EXAMPLE
-        PS C:\> Invoke-IBHPesterIntegrationTest -BuildRoot 'C:\GitHub\InvokeBuildHelper' -ModuleName 'InvokeBuildHelper' -OutputPath 'C:\TestResults'
-        Invoke the Pester integration tests for the InvokeBuildHelper module.
+        PS C:\> Invoke-IBHPesterUnitTest -BuildRoot 'C:\GitHub\InvokeBuildHelper' -ModuleName 'InvokeBuildHelper' -OutputPath 'C:\TestResults'
+        Invoke the Pester unit tests for the InvokeBuildHelper module.
 
     .LINK
-        https://github.com/claudiospizzi/PSInvokeBuildHelperer
+        https://github.com/claudiospizzi/PSInvokeBuildHelper
 #>
-function Invoke-IBHPesterIntegrationTest
+function Invoke-IBHPesterUnitTest
 {
     [CmdletBinding()]
     param
@@ -38,14 +38,20 @@ function Invoke-IBHPesterIntegrationTest
     )
 
     # Create output folder
-    New-Item -Path (Join-Path -Path $BuildRoot -ChildPath 'out') -ItemType 'Directory' -Force | Out-Null
+    $OutputPath = New-Item -Path (Join-Path -Path $BuildRoot -ChildPath $OutputPath) -ItemType 'Directory' -Force | Select-Object -ExpandProperty 'FullName'
 
-    # Define the test path
-    $pesterTestPath = Join-Path -Path $BuildRoot -ChildPath "$ModuleName\Tests\Integration"
+    # Define the test path. We will prefer the Tests/Unit folder if this exists.
+    # This is because with the recurring execution tests, we only use the unit
+    # tests but not the integration tests.
+    $pesterTestPath = Join-Path -Path $BuildRoot -ChildPath "$ModuleName\Tests\Unit"
+    if (-not (Test-Path -Path $pesterTestPath))
+    {
+        $pesterTestPath = Join-Path -Path $BuildRoot -ChildPath "$ModuleName\Tests"
+    }
 
     if (Test-Path -Path $pesterTestPath)
     {
-        $pesterNUnitOutputPath = Join-Path -Path $OutputPath -ChildPath 'TestResult.PesterIntegration.xml'
+        $pesterNUnitOutputPath = Join-Path -Path $OutputPath -ChildPath 'TestResult.PesterUnit.xml'
 
         if ((Get-Module -Name 'Pester').Version.Major -ge 5)
         {

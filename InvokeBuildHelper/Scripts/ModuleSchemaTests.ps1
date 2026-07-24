@@ -44,8 +44,6 @@ Describe 'Module Schema' {
             @{ RelativePath = "$ModuleName\en-US\about_$ModuleName.help.txt" }
             @{ RelativePath = "$ModuleName\$ModuleName.psd1" }
             @{ RelativePath = "$ModuleName\$ModuleName.psm1" }
-            @{ RelativePath = "$ModuleName\$ModuleName.Xml.Format.ps1xml" }
-            @{ RelativePath = "$ModuleName\$ModuleName.Xml.Types.ps1xml" }
             @{ RelativePath = '.build.ps1' }
             @{ RelativePath = '.debug.ps1' }
             @{ RelativePath = '.gitignore' }
@@ -332,14 +330,14 @@ Describe 'Module Schema' {
 
         # Get the name of all helper files
         $helperFiles =
-            Get-ChildItem -Path "$BuildRoot\$ModuleName" -Filter 'Helpers' |
+            Get-ChildItem -Path "$BuildRoot\$ModuleName" -Filter 'Private' |
                 Get-ChildItem -Include '*.ps1' -File -Recurse |
                     Sort-Object -Property 'BaseName' |
                         ForEach-Object { @{ Name = $_.BaseName; Path = $_.FullName } }
 
         # Get the name of all function files
         $functionFiles =
-            Get-ChildItem -Path "$BuildRoot\$ModuleName" -Filter 'Functions' |
+            Get-ChildItem -Path "$BuildRoot\$ModuleName" -Filter 'Public' |
                 Get-ChildItem -Include '*.ps1' -File -Recurse |
                     Sort-Object -Property 'BaseName' |
                         ForEach-Object { @{ Name = $_.BaseName; Path = $_.FullName } }
@@ -353,24 +351,6 @@ Describe 'Module Schema' {
 
         # Combined list for helper and function files
         $combinedFunctionHelperFiles = @(@($helperFiles) + $functionFiles)
-
-        It "Should define the FormatsToProcess to the file $ModuleName.Xml.Format.ps1xml" {
-
-            # Act
-            $actual = Import-PowerShellDataFile -Path "$BuildRoot\$ModuleName\$ModuleName.psd1" | ForEach-Object { $_['FormatsToProcess'] }
-
-            # Assert
-            $actual | Should -Contain "$ModuleName.Xml.Format.ps1xml"
-        }
-
-        It "Should define the TypesToProcess to the file $ModuleName.Xml.Types.ps1xml" {
-
-            # Act
-            $actual = Import-PowerShellDataFile -Path "$BuildRoot\$ModuleName\$ModuleName.psd1" | ForEach-Object { $_['TypesToProcess'] }
-
-            # Assert
-            $actual | Should -Contain "$ModuleName.Xml.Types.ps1xml"
-        }
 
         It 'Should export function <Name>' -TestCases $functionFiles -AllowNullOrEmptyForEach -Skip:(@($functionFiles).Count -eq 0) {
 
@@ -388,7 +368,7 @@ Describe 'Module Schema' {
             param ($Name)
 
             # Act
-            $actual = @(Get-ChildItem -Path "$BuildRoot\$ModuleName" -Filter 'Functions' | Get-ChildItem -Filter "$Name.ps1" -File -Recurse)
+            $actual = @(Get-ChildItem -Path "$BuildRoot\$ModuleName" -Filter 'Public' | Get-ChildItem -Filter "$Name.ps1" -File -Recurse)
 
             # Assert
             $actual.Count | Should -Be 1
@@ -405,7 +385,7 @@ Describe 'Module Schema' {
             $actual | Should -Contain "function $Name" -Because "the script file $Path should contain the function definition for $Name"
         }
 
-        It 'Should not export helper functions <Name>' -TestCases $helperFiles -AllowNullOrEmptyForEach -Skip:(@($helperFiles).Count -eq 0) {
+        It 'Should not export private functions <Name>' -TestCases $helperFiles -AllowNullOrEmptyForEach -Skip:(@($helperFiles).Count -eq 0) {
 
             param ($Name)
 
@@ -414,6 +394,128 @@ Describe 'Module Schema' {
 
             # Assert
             $actual | Should -Not -Contain $Name
+        }
+
+        Context 'XML Format' {
+
+            $formatFile = $false
+            $formatFilePath = "$BuildRoot\$ModuleName\$ModuleName.Xml.Format.ps1xml"
+            if (Test-Path -Path $formatFilePath)
+            {
+                $formatFileContent = Get-Content -Path $formatFilePath -Raw
+                if ($formatFileContent -notmatch '<Configuration>\s*<ViewDefinitions>\s+<\/ViewDefinitions>\s*<\/Configuration>')
+                {
+                    $formatFile = $true
+                }
+            }
+
+            if ($formatFile)
+            {
+                It "Should have the file $ModuleName.Xml.Format.ps1xml" {
+
+                    # Arrange
+                    $path = "$BuildRoot\$ModuleName\$ModuleName.Xml.Format.ps1xml"
+
+                    # Act
+                    $actual = Test-Path -Path $path
+
+                    # Assert
+                    $actual | Should -BeTrue
+                }
+
+                It "Should define the FormatsToProcess to the file $ModuleName.Xml.Format.ps1xml" {
+
+                    # Act
+                    $actual = Import-PowerShellDataFile -Path "$BuildRoot\$ModuleName\$ModuleName.psd1" | ForEach-Object { $_['FormatsToProcess'] }
+
+                    # Assert
+                    $actual | Should -Contain "$ModuleName.Xml.Format.ps1xml"
+                }
+            }
+            else
+            {
+                It "Should not have the file $ModuleName.Xml.Format.ps1xml" {
+
+                    # Arrange
+                    $path = "$BuildRoot\$ModuleName\$ModuleName.Xml.Format.ps1xml"
+
+                    # Act
+                    $actual = Test-Path -Path $path
+
+                    # Assert
+                    $actual | Should -BeFalse
+                }
+
+                It "Should not define the FormatsToProcess to the file $ModuleName.Xml.Format.ps1xml" {
+
+                    # Act
+                    $actual = Import-PowerShellDataFile -Path "$BuildRoot\$ModuleName\$ModuleName.psd1" | ForEach-Object { $_['FormatsToProcess'] }
+
+                    # Assert
+                    $actual | Should -Not -Contain "$ModuleName.Xml.Format.ps1xml"
+                }
+            }
+        }
+
+        Context 'XML Types' {
+
+            $typesFile = $false
+            $typesFilePath = "$BuildRoot\$ModuleName\$ModuleName.Xml.Types.ps1xml"
+            if (Test-Path -Path $typesFilePath)
+            {
+                $typesFileContent = Get-Content -Path $typesFilePath -Raw
+                if ($typesFileContent -notmatch '<Types>\s+<\/Types>')
+                {
+                    $typesFile = $true
+                }
+            }
+
+            if ($typesFile)
+            {
+                It "Should have the file $ModuleName.Xml.Types.ps1xml" {
+
+                    # Arrange
+                    $path = "$BuildRoot\$ModuleName\$ModuleName.Xml.Types.ps1xml"
+
+                    # Act
+                    $actual = Test-Path -Path $path
+
+                    # Assert
+                    $actual | Should -BeTrue
+                }
+
+                It "Should define the TypesToProcess to the file $ModuleName.Xml.Types.ps1xml" {
+
+                    # Act
+                    $actual = Import-PowerShellDataFile -Path "$BuildRoot\$ModuleName\$ModuleName.psd1" | ForEach-Object { $_['TypesToProcess'] }
+
+                    # Assert
+                    $actual | Should -Contain "$ModuleName.Xml.Types.ps1xml"
+                }
+            }
+            else
+            {
+                It "Should not have the file $ModuleName.Xml.Types.ps1xml" {
+
+                    # Arrange
+                    $path = "$BuildRoot\$ModuleName\$ModuleName.Xml.Types.ps1xml"
+
+                    # Act
+                    $actual = Test-Path -Path $path
+
+                    # Assert
+                    $actual | Should -BeFalse
+                }
+
+                It "Should not define the TypesToProcess to the file $ModuleName.Xml.Types.ps1xml" {
+
+                    # Act
+                    $actual = Import-PowerShellDataFile -Path "$BuildRoot\$ModuleName\$ModuleName.psd1" | ForEach-Object { $_['TypesToProcess'] }
+
+                    # Assert
+                    $actual | Should -Not -Contain "$ModuleName.Xml.Types.ps1xml"
+                }
+            }
         }
     }
 
@@ -526,7 +628,7 @@ Describe 'Module Schema' {
                 $actual = Get-Content -Path "$BuildRoot\$ModuleName\$ModuleName.psm1" -Raw
 
                 # Assert
-                $actual | Should -Match 'Get-ChildItem -Path "\$Script:PSModulePath\\Helpers", "\$Script:PSModulePath\\Functions" -Filter ''\*\.ps1'' -File -Recurse'
+                $actual | Should -Match 'Get-ChildItem -Path "\$Script:PSModulePath\\Private", "\$Script:PSModulePath\\Public" -Filter ''\*\.ps1'' -File -Recurse'
             }
         }
     }
@@ -534,7 +636,7 @@ Describe 'Module Schema' {
     # Context 'Module Function' {
 
     #     $functionFiles =
-    #         Get-ChildItem -Path "$BuildRoot\$ModuleName\Helpers", "$BuildRoot\$ModuleName\Functions" -Include '*.ps1' -File -Recurse |
+    #         Get-ChildItem -Path "$BuildRoot\$ModuleName\Private", "$BuildRoot\$ModuleName\Public" -Include '*.ps1' -File -Recurse |
     #             ForEach-Object { @{ Function = $_.BaseName; File = $_.Name; Path = $_.FullName } }
 
     #     It '' -TestCases $functionFiles -Skip:($functionFiles.Count -eq 0) {
