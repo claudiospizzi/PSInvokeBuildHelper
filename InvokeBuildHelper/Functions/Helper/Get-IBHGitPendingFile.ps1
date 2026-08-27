@@ -37,7 +37,7 @@ function Get-IBHGitPendingFile
             Push-Location -Path $Path -StackName $locationStackName
         }
 
-        $pending = git -c core.quotepath=false -c color.status=false status --short --branch
+        $pending = @(git -c core.quotepath=false -c color.status=false status --short --branch)
 
         $pendingCount = $pending.Count - 1
         if ($pendingCount -lt 0)
