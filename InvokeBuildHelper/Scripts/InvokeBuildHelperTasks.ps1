@@ -39,6 +39,8 @@ task Test UnitTest, SchemaTest, AnalyzerTest
 # Synopsis: Verify the build system itself, like the InvokeBuild and InvokeBuildHelper module version.
 task Verify {
 
+    Import-IBHDependency -PesterVersion $IBHConfig.PesterVersion -ScriptAnalyzerVersion $IBHConfig.ScriptAnalyzerVersion
+
     if ($IBHConfig.VerifyTask.Enabled)
     {
         # Ensure the module dependency on InvokeBuild is ok
@@ -50,16 +52,6 @@ task Verify {
         $ibhActualVersion   = Get-Module -Name 'InvokeBuildHelper' | Select-Object -ExpandProperty 'Version'
         $ibhRequiredVersion = Invoke-RestMethod -Uri $IBHConfig.VerifyTask.InvokeBuildHelperVersionUrl -TimeoutSec 5 | Select-Object -Last 1 | ForEach-Object { [System.Version] $_.properties.version }
         assert ($ibhActualVersion -ge $ibhRequiredVersion) "The InvokeBuildHelper module version $ibhActualVersion is outdated, please update to $ibhRequiredVersion or later!"
-
-        # Ensure the module dependency on Pester is ok
-        $pActualVersion   = Get-Module -Name 'Pester' | Select-Object -ExpandProperty 'Version'
-        $pRequiredVersion = [System.Version] $IBHConfig.VerifyTask.PesterVersion
-        assert ($pActualVersion -ge $pRequiredVersion) "The Pester module version $pActualVersion is outdated, please update to $pRequiredVersion or later!"
-
-        # Ensure the module dependency on PSScriptAnalyzer is ok
-        $saActualVersion   = Get-Module -Name 'PSScriptAnalyzer' | Select-Object -ExpandProperty 'Version'
-        $saRequiredVersion = [System.Version] $IBHConfig.VerifyTask.ScriptAnalyzerVersion
-        assert ($saActualVersion -ge $saRequiredVersion) "The PSScriptAnalyzer module version $saActualVersion is outdated, please update to $saRequiredVersion or later!"
     }
     else
     {
@@ -69,6 +61,8 @@ task Verify {
 
 # Synopsis: Planned task for C# solution clean.
 task Clean {
+
+    Import-IBHDependency -PesterVersion $IBHConfig.PesterVersion -ScriptAnalyzerVersion $IBHConfig.ScriptAnalyzerVersion
 
     if (-not [System.String]::IsNullOrEmpty($IBHConfig.SolutionName))
     {
@@ -90,6 +84,8 @@ task Clean {
 # Synopsis: Planned task for C# solution compile.
 task Compile {
 
+    Import-IBHDependency -PesterVersion $IBHConfig.PesterVersion -ScriptAnalyzerVersion $IBHConfig.ScriptAnalyzerVersion
+
     if (-not [System.String]::IsNullOrEmpty($IBHConfig.SolutionName))
     {
         $Host.UI.WriteLine()
@@ -110,6 +106,8 @@ task Compile {
 # Synopsis: Run all pester unit tests for the PowerShell module.
 task UnitTest {
 
+    Import-IBHDependency -PesterVersion $IBHConfig.PesterVersion -ScriptAnalyzerVersion $IBHConfig.ScriptAnalyzerVersion
+
     $Host.UI.WriteLine()
 
     # Create output folder
@@ -125,6 +123,8 @@ task UnitTest {
 
 # Synopsis: Run all pester integration tests for the PowerShell module.
 task IntegrationTest {
+
+    Import-IBHDependency -PesterVersion $IBHConfig.PesterVersion -ScriptAnalyzerVersion $IBHConfig.ScriptAnalyzerVersion
 
     $Host.UI.WriteLine()
 
@@ -142,6 +142,8 @@ task IntegrationTest {
 # Synopsis: Test the PowerShell module schema.
 task SchemaTest {
 
+    Import-IBHDependency -PesterVersion $IBHConfig.PesterVersion -ScriptAnalyzerVersion $IBHConfig.ScriptAnalyzerVersion
+
     $Host.UI.WriteLine()
 
     # Create output folder
@@ -158,6 +160,8 @@ task SchemaTest {
 # Synopsis: Invoke the script analyzer for the PowerShell module.
 task AnalyzerTest {
 
+    Import-IBHDependency -PesterVersion $IBHConfig.PesterVersion -ScriptAnalyzerVersion $IBHConfig.ScriptAnalyzerVersion
+
     $Host.UI.WriteLine()
 
     # Create output folder
@@ -173,6 +177,8 @@ task AnalyzerTest {
 
 # Synopsis: Verify if the module is ready to be released.
 task Approve {
+
+    Import-IBHDependency -PesterVersion $IBHConfig.PesterVersion -ScriptAnalyzerVersion $IBHConfig.ScriptAnalyzerVersion
 
     if ($IBHConfig.ApproveTask.Enabled)
     {
@@ -225,6 +231,8 @@ task Approve {
 # Synopsis: Release the module to the source code repository.
 task Repository Build, Approve, {
 
+    Import-IBHDependency -PesterVersion $IBHConfig.PesterVersion -ScriptAnalyzerVersion $IBHConfig.ScriptAnalyzerVersion
+
     if ($IBHConfig.RepositoryTask.Enabled)
     {
         $token = $null
@@ -259,6 +267,8 @@ task Repository Build, Approve, {
 # Synopsis: Release the module to the PowerShell Gallery.
 task Gallery Build, Approve, {
 
+    Import-IBHDependency -PesterVersion $IBHConfig.PesterVersion -ScriptAnalyzerVersion $IBHConfig.ScriptAnalyzerVersion
+
     if ($IBHConfig.GalleryTask.Enabled)
     {
         $token = $null
@@ -292,6 +302,8 @@ task Gallery Build, Approve, {
 # Synopsis: Release the module to the local file system as zip file.
 task ZipFile Build, Approve, {
 
+    Import-IBHDependency -PesterVersion $IBHConfig.PesterVersion -ScriptAnalyzerVersion $IBHConfig.ScriptAnalyzerVersion
+
     if ($IBHConfig.ZipFileTask.Enabled)
     {
         $publishIBHZipFileSplat = @{
@@ -309,6 +321,8 @@ task ZipFile Build, Approve, {
 
 # Synopsis: Deploy a beta version as revision to the local module repository.
 task Deploy Build, {
+
+    Import-IBHDependency -PesterVersion $IBHConfig.PesterVersion -ScriptAnalyzerVersion $IBHConfig.ScriptAnalyzerVersion
 
     # Get the module version
     $sourceVersion = Get-IBHModuleVersion -BuildRoot $IBHConfig.BuildRoot -ModuleName $IBHConfig.ModuleName

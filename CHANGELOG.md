@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## Unreleased
 
+* Changed: Auto detection of isolated build requirement based on solution and source files
+* Added: Configuration of Pester major version in .build.ps1 file is now possible
+* Fixed: OS dependent module paths for the deploy task were not correctly initialized
 * Fixed: Pester v4 compatibility issues with the schema tests
 
 ## 3.7.1 - 2026-08-27

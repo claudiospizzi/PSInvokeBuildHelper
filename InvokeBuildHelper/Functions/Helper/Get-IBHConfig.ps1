@@ -28,59 +28,70 @@ function Get-IBHConfig
     )
 
     $config = [PSCustomObject] @{
-        PSTypeName          = 'InvokeBuildHelper.Config'
+        PSTypeName = 'InvokeBuildHelper.Config'
 
-        BuildRoot           = $BuildRoot
-        ModuleName          = Get-BuildModuleName -BuildRoot $BuildRoot
-        SolutionName        = Get-BuildSolutionName -BuildRoot $BuildRoot
+        BuildRoot    = $BuildRoot
+        ModuleName   = Get-BuildModuleName -BuildRoot $BuildRoot
+        SolutionName = Get-BuildSolutionName -BuildRoot $BuildRoot
 
-        VerifyTask          = [PSCustomObject] @{
+        PesterVersion         = '6.x.x'
+        ScriptAnalyzerVersion = '1.24.0'
+
+        VerifyTask = [PSCustomObject] @{
             Enabled                     = $true
             InvokeBuildVersion          = '5.14.23'
             InvokeBuildHelperVersionUrl = "https://www.powershellgallery.com/api/v2/FindPackagesById()?id='InvokeBuildHelper'"
-            PesterVersion               = '6.0.0'
-            ScriptAnalyzerVersion       = '1.24.0'
         }
 
-        SchemaTask          = [PSCustomObject] @{
-            TextFileExtension   = '.gitignore', '.gitattributes', '.ps1', '.psm1', '.psd1', '.ps1xml', '.txt', '.xml', '.cmd', '.json', '.md'
-            ExcludePath         = @()
+        SchemaTask = [PSCustomObject] @{
+            TextFileExtension = '.gitignore', '.gitattributes', '.ps1', '.psm1', '.psd1', '.ps1xml', '.txt', '.xml', '.cmd', '.json', '.md'
+            ExcludePath       = @()
         }
 
-        AnalyzerTestTask    = [PSCustomObject] @{
+        AnalyzerTestTask = [PSCustomObject] @{
             ScriptAnalyzerRules = @() # Having an empty array means that all rules are enabled.
             ExcludePath         = @()
         }
 
-        ApproveTask         = [PSCustomObject] @{
-            Enabled             = $true
-            BranchName          = 'main'
+        ApproveTask = [PSCustomObject] @{
+            Enabled    = $true
+            BranchName = 'main'
         }
 
-        RepositoryTask      = [PSCustomObject] @{
-            Enabled             = $true
-            Type                = 'GitHub'
-            User                = Get-IBHGitHubUser
-            Name                = Get-IBHGitHubRepo
-            Token               = $null
-            TokenCallback       = $null
+        RepositoryTask = [PSCustomObject] @{
+            Enabled       = $true
+            Type          = 'GitHub'
+            User          = Get-IBHGitHubUser
+            Name          = Get-IBHGitHubRepo
+            Token         = $null
+            TokenCallback = $null
         }
 
-        GalleryTask         = [PSCustomObject] @{
-            Enabled             = $true
-            User                = Get-IBHGitHubUser
-            Name                = 'PSGallery'
-            Token               = $null
-            TokenCallback       = $null
+        GalleryTask = [PSCustomObject] @{
+            Enabled       = $true
+            User          = Get-IBHGitHubUser
+            Name          = 'PSGallery'
+            Token         = $null
+            TokenCallback = $null
         }
 
-        ZipFileTask         = [PSCustomObject] @{
-            Enabled             = $true
+        ZipFileTask = [PSCustomObject] @{
+            Enabled = $true
         }
 
-        DeployTask          = [PSCustomObject] @{
-            ModulePaths         = 'PowerShell', 'WindowsPowerShell' | ForEach-Object { '{0}\{1}\Modules' -f [System.Environment]::GetFolderPath('MyDocuments'), $_ } | Where-Object { Test-Path -Path $_ }
+        DeployTask = [PSCustomObject] @{
+            ModulePaths = @()
         }
+    }
+
+    # OS dependent module paths
+    if ($PSVersionTable.PSVersion.Major -le 5 -or $IsWindows)
+    {
+        $config.DeployTask.ModulePaths = @('PowerShell', 'WindowsPowerShell' | ForEach-Object { '{0}\{1}\Modules' -f [System.Environment]::GetFolderPath('MyDocuments'), $_ } | Where-Object { Test-Path -Path $_ })
+    }
+    else
+    {
+        $config.DeployTask.ModulePaths = @($Env:PSModulePath -split [System.IO.Path]::PathSeparator | Where-Object { $_ -like "$HOME/*" -and (Test-Path -Path $_) })
     }
 
     return $config

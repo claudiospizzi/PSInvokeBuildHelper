@@ -81,7 +81,7 @@ $IBHConfig.RepositoryTask.TokenCallback = { Get-BuildSecret -EnvironmentVariable
 
 ### Commands
 
-* **Invoke-BuildIsolated**  
+* **Invoke-BuildWithHelper**  
     Invoke a build by calling the Invoke-Build in an isolated process.
 
 * **Set-ModuleVersion**  

@@ -35,6 +35,13 @@ param
 
 Describe 'Module Schema' {
 
+    # Helper splat for Pester v6, because this parameter is nota available in Pester v4
+    $allowNullOrEmptyForEachSplat = @{}
+    if ((Get-Module -Name Pester).Version.Major -ge 6)
+    {
+        $allowNullOrEmptyForEachSplat = @{ AllowNullOrEmptyForEach = $true }
+    }
+
     Context 'File Structure' {
 
         $fileNames = @(
@@ -354,13 +361,6 @@ Describe 'Module Schema' {
         # Combined list for helper and function files
         $combinedFunctionHelperFiles = @(@($helperFiles) + $functionFiles)
 
-        # Helper splat for Pester v6, because this parameter is nota available in Pester v4
-        $allowNullOrEmptyForEachSplat = @{}
-        if ((Get-Module -Name Pester).Version.Major -ge 6)
-        {
-            $allowNullOrEmptyForEachSplat = @{ AllowNullOrEmptyForEach = $true }
-        }
-
         It "Should define the FormatsToProcess to the file $ModuleName.Xml.Format.ps1xml" {
 
             # Act
@@ -581,7 +581,7 @@ Describe 'Module Schema' {
                     Where-Object { -not [System.String]::IsNullOrWhiteSpace($_) } |
                         ForEach-Object { @{ DscResourcesToExport = $_; ModuleDefinitionFile = "$BuildRoot\$ModuleName\$ModuleName.psd1" } }
 
-        It 'Should have a NestedModules definition for the DSC resource file DSCResources\<Name>' -TestCases $scriptFiles -AllowNullOrEmptyForEach -Skip:(@($scriptFiles).Count -eq 0) {
+        It 'Should have a NestedModules definition for the DSC resource file DSCResources\<Name>' -TestCases $scriptFiles @allowNullOrEmptyForEachSplat -Skip:(@($scriptFiles).Count -eq 0) {
 
             param ($Name, $BaseName, $ModuleDefinitionFile)
 
@@ -595,7 +595,7 @@ Describe 'Module Schema' {
             $nestedModules | Should -Contain "DSCResources\$Name"
         }
 
-        It 'Should have a DscResourcesToExport definition for the DSC resource file DSCResources\<FileName>' -TestCases $scriptFiles -AllowNullOrEmptyForEach -Skip:(@($scriptFiles).Count -eq 0) {
+        It 'Should have a DscResourcesToExport definition for the DSC resource file DSCResources\<FileName>' -TestCases $scriptFiles @allowNullOrEmptyForEachSplat -Skip:(@($scriptFiles).Count -eq 0) {
 
             param ($Name, $BaseName, $ModuleDefinitionFile)
 
@@ -608,7 +608,7 @@ Describe 'Module Schema' {
             $dscResourcesToExport | Should -Contain $BaseName
         }
 
-        It 'Should have a DSC resource file for the NestedModules definition <NestedModule>' -TestCases $nestedModules -AllowNullOrEmptyForEach -Skip:(@($nestedModules).Count -eq 0) {
+        It 'Should have a DSC resource file for the NestedModules definition <NestedModule>' -TestCases $nestedModules @allowNullOrEmptyForEachSplat -Skip:(@($nestedModules).Count -eq 0) {
 
             param ($NestedModule, $ModuleDefinitionFile)
 
@@ -616,7 +616,7 @@ Describe 'Module Schema' {
             Test-Path -Path "$BuildRoot\$ModuleName\$NestedModule" | Should -BeTrue
         }
 
-        It 'Should have a DscResourcesToExport definition for the NestedModules definition <NestedModule>' -TestCases $nestedModules -AllowNullOrEmptyForEach -Skip:(@($nestedModules).Count -eq 0) {
+        It 'Should have a DscResourcesToExport definition for the NestedModules definition <NestedModule>' -TestCases $nestedModules @allowNullOrEmptyForEachSplat -Skip:(@($nestedModules).Count -eq 0) {
 
             param ($NestedModule, $ModuleDefinitionFile)
 
@@ -632,7 +632,7 @@ Describe 'Module Schema' {
             $dscResourcesToExport | Should -Contain $nestedModuleName
         }
 
-        It 'Should have a DSC resource file for the DscResourcesToExport definition <DscResourcesToExport>' -TestCases $dscResourcesToExport -AllowNullOrEmptyForEach -Skip:(@($dscResourcesToExport).Count -eq 0) {
+        It 'Should have a DSC resource file for the DscResourcesToExport definition <DscResourcesToExport>' -TestCases $dscResourcesToExport @allowNullOrEmptyForEachSplat -Skip:(@($dscResourcesToExport).Count -eq 0) {
 
             param ($DscResourcesToExport, $ModuleDefinitionFile)
 
@@ -640,7 +640,7 @@ Describe 'Module Schema' {
             Test-Path -Path "$BuildRoot\$ModuleName\DSCResources\$DscResourcesToExport.psm1" | Should -BeTrue
         }
 
-        It 'Should have a NestedModules definition for the DscResourcesToExport definition <DscResourcesToExport>' -TestCases $dscResourcesToExport -AllowNullOrEmptyForEach -Skip:(@($dscResourcesToExport).Count -eq 0) {
+        It 'Should have a NestedModules definition for the DscResourcesToExport definition <DscResourcesToExport>' -TestCases $dscResourcesToExport @allowNullOrEmptyForEachSplat -Skip:(@($dscResourcesToExport).Count -eq 0) {
 
             param ($DscResourcesToExport, $ModuleDefinitionFile)
 
