@@ -354,6 +354,13 @@ Describe 'Module Schema' {
         # Combined list for helper and function files
         $combinedFunctionHelperFiles = @(@($helperFiles) + $functionFiles)
 
+        # Helper splat for Pester v6, because this parameter is nota available in Pester v4
+        $allowNullOrEmptyForEachSplat = @{}
+        if ((Get-Module -Name Pester).Version.Major -ge 6)
+        {
+            $allowNullOrEmptyForEachSplat = @{ AllowNullOrEmptyForEach = $true }
+        }
+
         It "Should define the FormatsToProcess to the file $ModuleName.Xml.Format.ps1xml" {
 
             # Act
@@ -372,7 +379,7 @@ Describe 'Module Schema' {
             $actual | Should -Contain "$ModuleName.Xml.Types.ps1xml"
         }
 
-        It 'Should export function <Name>' -TestCases $functionFiles -AllowNullOrEmptyForEach -Skip:(@($functionFiles).Count -eq 0) {
+        It 'Should export function <Name>' -TestCases $functionFiles @allowNullOrEmptyForEachSplat -Skip:(@($functionFiles).Count -eq 0) {
 
             param ($Name)
 
@@ -383,7 +390,7 @@ Describe 'Module Schema' {
             $actual | Should -Contain $Name
         }
 
-        It 'Should have the script file for the function <Name>' -TestCases $functionExportNames -AllowNullOrEmptyForEach -Skip:(@($functionExportNames).Count -eq 0) {
+        It 'Should have the script file for the function <Name>' -TestCases $functionExportNames @allowNullOrEmptyForEachSplat -Skip:(@($functionExportNames).Count -eq 0) {
 
             param ($Name)
 
@@ -394,7 +401,7 @@ Describe 'Module Schema' {
             $actual.Count | Should -Be 1
         }
 
-        It 'Should have the script file <Name> with the matching helper/function definition' -TestCases $combinedFunctionHelperFiles -AllowNullOrEmptyForEach -Skip:(@($combinedFunctionHelperFiles).Count -eq 0) {
+        It 'Should have the script file <Name> with the matching helper/function definition' -TestCases $combinedFunctionHelperFiles @allowNullOrEmptyForEachSplat -Skip:(@($combinedFunctionHelperFiles).Count -eq 0) {
 
             param ($Name, $Path)
 
@@ -405,7 +412,7 @@ Describe 'Module Schema' {
             $actual | Should -Contain "function $Name" -Because "the script file $Path should contain the function definition for $Name"
         }
 
-        It 'Should not export helper functions <Name>' -TestCases $helperFiles -AllowNullOrEmptyForEach -Skip:(@($helperFiles).Count -eq 0) {
+        It 'Should not export helper functions <Name>' -TestCases $helperFiles @allowNullOrEmptyForEachSplat -Skip:(@($helperFiles).Count -eq 0) {
 
             param ($Name)
 

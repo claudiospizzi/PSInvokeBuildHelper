@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is mainly based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## Unreleased
+
+* Fixed: Pester v4 compatibility issues with the schema tests
+
 ## 3.7.1 - 2026-08-27
 
 * Fixed: Pending file count for the releases did not work due to strict mode
