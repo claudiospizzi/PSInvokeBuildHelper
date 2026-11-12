@@ -57,7 +57,7 @@ Describe 'Script Analyzer' {
             }
             else
             {
-                It 'Should pass the rule for <RelativePath>:<Line>,<Column>' -ForEach $currentIssues {
+                It 'Should pass the rule for <RelativePath>:<Line>,<Column>' -TestCases $currentIssues {
 
                     param ($Message)
 
